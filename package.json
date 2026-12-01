@@ -7,6 +7,7 @@
     "skill:sync": "node tools/sync/generate.mjs",
     "skill:check": "node tools/validate.mjs",
     "skill:test": "node --test tools/test/*.test.mjs",
-    "skill:release": "node tools/release.mjs"
+    "skill:release": "node tools/release.mjs",
+    "skill:publish-version": "node tools/publish-version.mjs"
   }
 }

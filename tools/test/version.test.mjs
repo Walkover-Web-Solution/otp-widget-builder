@@ -9,7 +9,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { applyRelease, bumpVersion, contractChanges, draftFromSync } from '../release.mjs';
-import { GENERATED_DIR, MARKER_FILE, SKILL_ROOT, VERSION_URL } from '../sync/paths.mjs';
+import { compareDeployedCopy, writeDeployedCopy } from '../publish-version.mjs';
+import { GENERATED_DIR, MARKER_FILE, SKILL_ROOT, SOURCE_VERSION_FILE, VERSION_URL } from '../sync/paths.mjs';
 import { validateVersionFile } from '../validate.mjs';
 
 const read = (file) => readFileSync(path.join(SKILL_ROOT, file), 'utf8');
@@ -39,7 +40,8 @@ test('version.json has the shape the MSG91 panel reads and matches CHANGELOG.md'
     assert.deepEqual(Object.keys(doc), ['skill', 'widget', 'version', 'released', 'summary', 'skill_url', 'instructions_url', 'release_notes_url', 'releases']);
     assert.equal(doc.skill, 'otp-widget-builder');
     assert.equal(doc.widget, 'otp');
-    assert.equal(VERSION_URL, 'https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/version.json');
+    assert.equal(VERSION_URL, 'https://verify.msg91.com/skill/version.json', 'published by the widget deployment, next to otp-provider.js');
+    assert.ok(read('scripts/check-version.mjs').includes(`'${VERSION_URL}'`));
     assert.ok(doc.instructions_url.endsWith('/main/SKILL.md'));
 });
 
@@ -286,5 +288,29 @@ test('write-marker records skill, version, contract hash and a checksum, and kee
         assert.equal(run('write-marker.mjs', ['--project', dir, '--integration', 'nope.js']).status, 2);
     } finally {
         rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+// ---------- the copy the widget deployment publishes ----------
+
+test('publish-version: the copy in the widget source is written from version.json and drift is detected', () => {
+    const source = tmp();
+    try {
+        assert.equal(compareDeployedCopy(SKILL_ROOT, source), 'missing');
+        const target = writeDeployedCopy(SKILL_ROOT, source);
+        assert.equal(path.relative(source, target).split(path.sep).join('/'), SOURCE_VERSION_FILE);
+        assert.equal(readFileSync(target, 'utf8'), read('version.json'), 'byte-identical copy');
+        assert.equal(compareDeployedCopy(SKILL_ROOT, source), 'same');
+        writeFileSync(target, read('version.json').replace('"2.0.0"', '"2.0.1"'));
+        assert.equal(compareDeployedCopy(SKILL_ROOT, source), 'different');
+
+        mkdirSync(path.join(source, 'core-js/src/config'), { recursive: true });
+        writeFileSync(path.join(source, 'core-js/src/config/config.js'), '');
+        const cli = (args) => spawnSync(process.execPath, [path.join(SKILL_ROOT, 'tools/publish-version.mjs'), '--source', source, ...args], { encoding: 'utf8' });
+        assert.equal(cli(['--check']).status, 1);
+        assert.equal(cli([]).status, 0);
+        assert.equal(cli(['--check']).status, 0);
+    } finally {
+        rmSync(source, { recursive: true, force: true });
     }
 });

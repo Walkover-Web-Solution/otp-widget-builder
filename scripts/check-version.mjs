@@ -6,7 +6,8 @@
 //   node scripts/check-version.mjs --project <dir>     ...in another project folder
 //   node scripts/check-version.mjs --from 2.0.0        no marker file: compare from this version
 //   node scripts/check-version.mjs --json              machine-readable output
-//   node scripts/check-version.mjs --url <url|file>    another version.json (default: the published one)
+//   node scripts/check-version.mjs --url <url|file>    another version.json, e.g. a test environment:
+//                                                      <folder of its otp-provider.js>/skill/version.json
 //
 // Exit code: 0 up to date, 10 newer version available, 20 an update is required, 2 could not check.
 
@@ -14,7 +15,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const DEFAULT_URL = 'https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/version.json';
+// Published by the production widget deployment, next to otp-provider.js.
+const DEFAULT_URL = 'https://verify.msg91.com/skill/version.json';
 const DEFAULT_MARKER = '.msg91/otp-widget.json';
 
 function option(name) {

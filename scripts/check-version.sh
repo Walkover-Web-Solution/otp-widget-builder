@@ -1,7 +1,7 @@
 #!/bin/sh
 # Wrapper for check-version.mjs. Same arguments. Without Node it can only show the latest version.
 DIR="$(cd "$(dirname "$0")" && pwd)"
-URL="https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/version.json"
+URL="https://verify.msg91.com/skill/version.json"
 if command -v node >/dev/null 2>&1; then
     exec node "$DIR/check-version.mjs" "$@"
 fi

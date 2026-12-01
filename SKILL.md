@@ -35,7 +35,7 @@ An installed copy of this skill does not refresh itself, and nothing notifies a 
 node <this skill's folder>/scripts/check-version.mjs --project <project folder>
 ```
 
-(`scripts/check-version.sh` is the same with a shell wrapper.) Exit code 0 means up to date, 10 a newer release exists, 20 a release must be applied for the widget to keep working, 2 the check could not run. Tell the user the result in plain words before doing anything else: which version the project has, which is the latest, what changed, whether it affects their widget and whether it is required. Then follow "Updating an existing project" below if they want it. Never say "up to date" when the check could not run.
+(`scripts/check-version.sh` is the same with a shell wrapper.) It reads the version file published by the production widget deployment, `https://verify.msg91.com/skill/version.json`. For a widget on another environment add `--url <folder of that environment's otp-provider.js>/skill/version.json`. Exit code 0 means up to date, 10 a newer release exists, 20 a release must be applied for the widget to keep working, 2 the check could not run. Tell the user the result in plain words before doing anything else: which version the project has, which is the latest, what changed, whether it affects their widget and whether it is required. Then follow "Updating an existing project" below if they want it. Never say "up to date" when the check could not run.
 
 **b. The API contract.** Fetch `https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/references/generated/contract.json` (web-fetch tool or `curl -fsSL <url>`) and compare its `source.sourceHash` with the bundled `references/generated/contract.json`.
 

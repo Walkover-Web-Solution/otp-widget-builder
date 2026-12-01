@@ -44,10 +44,21 @@ jobs:
           ref: ${{ env.SOURCE_BRANCH }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: .widget-source
-          sparse-checkout: core-js/src
+          sparse-checkout: |
+            core-js/src
+            core-js/public
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: The version file the widget deploys matches this repository
+        id: deployed
+        run: |
+          if node tools/publish-version.mjs --source .widget-source --check; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "same=false" >> "$GITHUB_OUTPUT"
+            echo "::error title=Published version file is out of date::core-js/public/skill/version.json in ${SOURCE_REPOSITORY} differs from version.json here. Run tools/publish-version.mjs and open a pull request in the widget source (tools/README.md)."
+          fi
       - name: Regenerate references
         id: generate
         run: |
@@ -102,3 +113,6 @@ jobs:
         run: |
           node tools/validate.mjs || echo "::warning::Validation fails on the sync branch. See the pull request."
           npm run skill:test || echo "::warning::Tests fail on the sync branch: the integration module needs updating for the new contract. See the pull request."
+      - name: Fail if the published version file is out of date
+        if: steps.deployed.outputs.same == 'false'
+        run: exit 1

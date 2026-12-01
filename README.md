@@ -25,7 +25,7 @@ The assistant copies `templates/msg91-otp-core.js` into your project, wires your
 ## Versions and updates
 
 - This copy's version: `version.json`. What each release changed: [CHANGELOG.md](CHANGELOG.md).
-- Published version file: `https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/version.json`
+- Published version file: `https://verify.msg91.com/skill/version.json`. It is served by the widget's own deployment, next to `otp-provider.js`, so every environment has one at `<folder of otp-provider.js>/skill/version.json`. Projects check the production one unless told otherwise (`--url`).
 
 Check a project against the latest release:
 
@@ -42,7 +42,7 @@ What this does and does not do:
 - Nothing notifies you of a release. You find out when an assistant runs the check, or when you run it yourself or from a scheduled job you set up.
 - An installed copy of the skill does not refresh itself.
 - An update changes only the integration file the skill added. Your UI and your own code are not touched; if you edited the integration file, the check says so and the assistant merges instead of overwriting.
-- The checks need network access to `raw.githubusercontent.com`.
+- The checks need network access to `verify.msg91.com` (versions) and `raw.githubusercontent.com` (API contract).
 
 ## Contents
 

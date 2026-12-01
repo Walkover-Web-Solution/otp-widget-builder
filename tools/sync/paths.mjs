@@ -17,7 +17,12 @@ export const SKILL_REPOSITORY = 'Walkover-Web-Solution/otp-widget-builder';
 export const SKILL_BRANCH = 'main';
 export const SKILL_URL = `https://github.com/${SKILL_REPOSITORY}`;
 export const RAW_BASE = `https://raw.githubusercontent.com/${SKILL_REPOSITORY}/${SKILL_BRANCH}`;
-export const VERSION_URL = `${RAW_BASE}/version.json`;
+// version.json is authored in this repository and published by the widget's own deployment: a copy
+// lives in the widget source (SOURCE_VERSION_FILE) and is served next to the widget script.
+// tools/publish-version.mjs writes that copy; nothing else may edit it.
+export const SOURCE_VERSION_FILE = 'core-js/public/skill/version.json';
+export const VERSION_PATH = 'skill/version.json'; // relative to the folder of otp-provider.js
+export const VERSION_URL = `https://verify.msg91.com/${VERSION_PATH}`; // production
 export const INSTRUCTIONS_URL = `${RAW_BASE}/SKILL.md`;
 export const CONTRACT_URL = `${RAW_BASE}/${GENERATED_DIR}/contract.json`;
 export const RELEASE_NOTES_URL = `${SKILL_URL}/blob/${SKILL_BRANCH}/CHANGELOG.md`;

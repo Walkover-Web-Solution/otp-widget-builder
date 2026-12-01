@@ -36,7 +36,7 @@ Regenerates `references/generated/`. The source checkout is found from `--source
 
 ## Releases
 
-A release is an entry in `version.json` (read by the MSG91 panel and by `scripts/check-version.mjs`) and the same entry in `CHANGELOG.md`. It is published when it reaches `main`.
+A release is an entry in `version.json` and the same entry in `CHANGELOG.md`. It is cut here and published by the widget's deployment (below).
 
 After changing instructions, scripts or the integration module by hand:
 
@@ -46,13 +46,36 @@ node tools/release.mjs --bump patch --summary "One line." --change "What changed
 
 Flags: `--bump patch|minor|major`, `--change` (repeatable), `--affects-existing` (matters to widgets generated earlier), `--update-required` (they stop working without it), `--step` (repeatable; default steps are used otherwise), `--date`.
 
+### Publishing a release
+
+The MSG91 panel and `scripts/check-version.mjs` do not read `version.json` from this repository. They read the copy the widget's own deployment serves next to the widget script:
+
+| Environment | URL |
+| --- | --- |
+| Production | `https://verify.msg91.com/skill/version.json` |
+| Any other | `<folder of that environment's otp-provider.js>/skill/version.json` |
+
+`version.json` is authored only here. The copy lives in the widget source at `core-js/public/skill/version.json` (Vite copies `core-js/public/` into the build output). After a release is merged here:
+
+```bash
+node tools/publish-version.mjs --source ../OTP-widget-web
+```
+
+Run it on a new branch of the widget source cut from `production-js`, commit the one file, and open a pull request there. The release is visible to users when that change is deployed, and each environment shows it when its own branch is deployed. Never edit the copy by hand. The sync workflow fails with "Published version file is out of date" while the copy on `production-js` differs from `version.json` here.
+
+The response must carry `Access-Control-Allow-Origin` for the panel to read it from the browser. The widget source has a `customHttp.yml` for that; whether the hosting applies it has to be confirmed after the first deployment:
+
+```bash
+curl -sI -H "Origin: https://control.msg91.com" https://verify.msg91.com/skill/version.json | grep -i access-control
+```
+
 Choosing the bump: patch never asks existing projects to change; minor may; major changes how the skill itself is installed or used. Do not release for changes that affect nobody (typos, maintainer tooling).
 
 ## Automatic sync (`.github/workflows/sync.yml`)
 
 Runs daily, on demand (Actions → "Sync with widget source" → Run workflow), and on a `repository_dispatch` event of type `source-changed`.
 
-1. Checks out `core-js/src` of the widget source.
+1. Checks out `core-js/src` and `core-js/public` of the widget source, and reports an error if the version file there differs from `version.json` here.
 2. Regenerates the contract. The contract hash covers only API-relevant facts, so source changes to styling, texts or internals produce no diff and the run ends: no bump, no pull request.
 3. If the contract changed, `tools/release.mjs --from-sync` compares old and new contract and drafts a release: additions (a new call, a new optional field, a new settings field) are a minor release that affects existing widgets but is not required; a removed or changed call, a changed required field, header, captcha or Truecaller value is marked `update_required`.
 4. Opens (or updates) a pull request from `sync/widget-source` containing only `references/generated/`, `version.json` and `CHANGELOG.md`.
