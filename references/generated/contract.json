@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/sync/generate.mjs",
+  "source": {
+    "repository": "Walkover-Web-Solution/OTP-widget-web",
+    "branch": "production-js",
+    "files": [
+      "core-js/src/config/config.js",
+      "core-js/src/core/CaptchaManager.js",
+      "core-js/src/core/IntlPhoneManager.js",
+      "core-js/src/core/OTPWidget.js",
+      "core-js/src/core/UIManager.js",
+      "core-js/src/main.js",
+      "core-js/src/services/OTPService.js",
+      "core-js/src/truecaller/truecaller-verification.runner.js",
+      "core-js/src/truecaller/truecaller.constants.js",
+      "core-js/src/truecaller/truecaller.utils.js"
+    ],
+    "sourceHash": "30ff3daeaf40fab6"
+  },
+  "transport": {
+    "defaultApiUrlWhenEnvUnset": "https://test.msg91.com/api/v5",
+    "defaultPathPrefix": "/api/v5",
+    "fallbackApiUrl": "https://msg91backup.phone91.com/api/v5",
+    "fallbackCondition": "status === 0 || (typeof status === 'number' && status >= 500)",
+    "fallbackIsSticky": true,
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "tokenAuth": "<tokenAuth>"
+    },
+    "credentials": "omit",
+    "httpErrorThrown": "status: response.status, message: data.message || data.errors?.[0] || 'Request failed', data: data",
+    "buildEnvVars": [
+      "NODE_ENV",
+      "OTP_PROVIDER_API_URL",
+      "OTP_PROVIDER_HCAPTCHA_ENTERPRISE_SITE_KEY",
+      "OTP_PROVIDER_MSG_MID_PROXY",
+      "OTP_PROVIDER_RECAPTCHA_ENTERPRISE_SCRIPT_URL",
+      "OTP_PROVIDER_RECAPTCHA_ENTERPRISE_SITE_KEY",
+      "OTP_PROVIDER_RECAPTCHA_V3_SITE_KEY",
+      "VITE_HCAPTCHA_SITE_KEY",
+      "VITE_RECAPTCHA_ENTERPRISE_URL"
+    ],
+    "recaptchaEnterpriseScriptUrl": "https://www.google.com/recaptcha/enterprise.js?render=:siteKey"
+  },
+  "endpoints": [
+    {
+      "key": "getWidgetData",
+      "serviceMethod": "getWidgetData",
+      "method": "GET",
+      "path": "/widget/getWidgetProcess",
+      "query": [
+        "widgetId"
+      ],
+      "optionalQuery": [],
+      "body": [],
+      "optionalBody": [],
+      "responseFieldsRead": [
+        "data",
+        "type"
+      ],
+      "calledFrom": [
+        "init()"
+      ]
+    },
+    {
+      "key": "generateOtp",
+      "serviceMethod": "sendOtp",
+      "method": "POST",
+      "path": "/widget/sendOtp",
+      "query": [],
+      "optionalQuery": [],
+      "body": [
+        "tokenAuth",
+        "widgetId",
+        "identifier"
+      ],
+      "optionalBody": [
+        "requestVariables",
+        "token"
+      ],
+      "responseFieldsRead": [
+        "access-token",
+        "data",
+        "invisibleVerified",
+        "message",
+        "reqId",
+        "requestId",
+        "request_id",
+        "type"
+      ],
+      "calledFrom": [
+        "sendOtp()"
+      ]
+    },
+    {
+      "key": "verifyOtp",
+      "serviceMethod": "verifyOtp",
+      "method": "POST",
+      "path": "/widget/verifyOtp",
+      "query": [],
+      "optionalQuery": [],
+      "body": [
+        "tokenAuth",
+        "widgetId",
+        "otp",
+        "reqId"
+      ],
+      "optionalBody": [],
+      "responseFieldsRead": [
+        "code",
+        "message",
+        "type"
+      ],
+      "calledFrom": [
+        "verifyOtp()"
+      ]
+    },
+    {
+      "key": "resendOtp",
+      "serviceMethod": "retryOtp",
+      "method": "POST",
+      "path": "/widget/retryOtp",
+      "query": [],
+      "optionalQuery": [],
+      "body": [
+        "tokenAuth",
+        "widgetId",
+        "reqId",
+        "retryChannel"
+      ],
+      "optionalBody": [
+        "requestVariables"
+      ],
+      "responseFieldsRead": [
+        "code",
+        "message",
+        "type"
+      ],
+      "calledFrom": [
+        "retryOtp()"
+      ]
+    },
+    {
+      "key": "isOneTapAuthenticated",
+      "serviceMethod": "isOneTapAuthenticated",
+      "method": "POST",
+      "path": "/widget/isOneTapAuthenticated",
+      "query": [],
+      "optionalQuery": [],
+      "body": [
+        "requestId",
+        "tokenAuth"
+      ],
+      "optionalBody": [],
+      "responseFieldsRead": [
+        "message",
+        "type",
+        "verified"
+      ],
+      "calledFrom": [
+        "oneTapWhatsappVerification()",
+        "startExposedOneTapPolling()",
+        "checkInitialVerificationStatus()",
+        "startOneTapPolling()"
+      ]
+    },
+    {
+      "key": "getTruecallerSession",
+      "serviceMethod": "getTruecallerSession",
+      "method": "GET",
+      "path": "/widget/getTruecallerSession",
+      "query": [
+        "widgetId",
+        "isMobileSdk"
+      ],
+      "optionalQuery": [
+        "identifier"
+      ],
+      "body": [],
+      "optionalBody": [],
+      "responseFieldsRead": [
+        "deeplink",
+        "hasError",
+        "message",
+        "redirection_url",
+        "status",
+        "type"
+      ],
+      "calledFrom": [
+        "attemptVerification()"
+      ]
+    },
+    {
+      "key": "truecallerStatus",
+      "serviceMethod": "getTruecallerStatusPoll",
+      "method": "GET",
+      "path": "/widget/truecallerStatus/{requestId}",
+      "query": [],
+      "optionalQuery": [],
+      "body": [],
+      "optionalBody": [],
+      "responseFieldsRead": [
+        "deeplink",
+        "hasError",
+        "message",
+        "redirection_url",
+        "status",
+        "type"
+      ],
+      "calledFrom": [
+        "startStatusPolling()",
+        "handlePollTimeout()",
+        "attachVisibilityPoll()"
+      ]
+    }
+  ],
+  "widgetProcessFields": [
+    {
+      "path": "captchaValidations",
+      "readIn": [
+        "core/OTPWidget.js"
+      ]
+    },
+    {
+      "path": "companyId",
+      "readIn": [
+        "core/OTPWidget.js"
+      ]
+    },
+    {
+      "path": "defaultCountry.iso2",
+      "readIn": [
+        "core/IntlPhoneManager.js"
+      ]
+    },
+    {
+      "path": "iFrame",
+      "readIn": [
+        "core/OTPWidget.js"
+      ]
+    },
+    {
+      "path": "oneTapVerification",
+      "readIn": [
+        "core/OTPWidget.js"
+      ]
+    },
+    {
+      "path": "otpLength",
+      "readIn": [
+        "core/OTPWidget.js",
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "processType.value",
+      "readIn": [
+        "core/OTPWidget.js",
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "processes[].channel.name",
+      "readIn": [
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "processes[].channel.value",
+      "readIn": [
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "processes[].processVia.value",
+      "readIn": [
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "retryCount",
+      "readIn": [
+        "core/OTPWidget.js",
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "retryTime",
+      "readIn": [
+        "core/OTPWidget.js",
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "truecaller",
+      "readIn": [
+        "truecaller/truecaller.utils.js"
+      ]
+    },
+    {
+      "path": "verificationType",
+      "readIn": [
+        "core/OTPWidget.js",
+        "core/UIManager.js"
+      ]
+    },
+    {
+      "path": "widgetMeta.captcha_site_key",
+      "readIn": [
+        "core/CaptchaManager.js"
+      ]
+    },
+    {
+      "path": "widgetMeta.captcha_type",
+      "readIn": [
+        "core/CaptchaManager.js"
+      ]
+    },
+    {
+      "path": "widgetMeta.siteKey",
+      "readIn": [
+        "core/CaptchaManager.js"
+      ]
+    },
+    {
+      "path": "widgetType.value",
+      "readIn": [
+        "core/OTPWidget.js",
+        "core/UIManager.js"
+      ]
+    }
+  ],
+  "defaults": {
+    "retryTimeSeconds": 25,
+    "retryCount": 2,
+    "otpLength": 4,
+    "processType": "1"
+  },
+  "oneTapPollIntervalMs": 2000,
+  "verifyLimitCode": 704,
+  "messageSentinels": [
+    "Already Verified",
+    "OTP verified successfully",
+    "Verification Expired",
+    "Verification Pending",
+    "matches:/already verified/i",
+    "startsWith:eyJ"
+  ],
+  "retryChannelCodes": {
+    "3": "EMAIL",
+    "4": "CALL",
+    "11": "SMS",
+    "12": "WHATSAPP"
+  },
+  "retryProcessVia": "5",
+  "captcha": {
+    "types": [
+      1,
+      2,
+      3
+    ],
+    "scriptUrls": [
+      "https://js.hcaptcha.com/1/api.js?render=explicit",
+      "https://www.google.com/recaptcha/api.js"
+    ],
+    "enterpriseAction": "sendOtp"
+  },
+  "truecaller": {
+    "TRUECALLER_POST_MESSAGE_TYPE": "MSG91_TC_VERIFY",
+    "TRUECALLER_POLL_DURATION_MS": 10000,
+    "TRUECALLER_EMBED_POLL_DURATION_MS": 10000,
+    "TRUECALLER_POLL_INTERVAL_MS": 1000,
+    "enabledWhen": "Number(widgetData.truecaller) === 1",
+    "deeplinkSchemes": [
+      "truecallersdk:",
+      "truecaller:"
+    ],
+    "firstPartyHostSuffixes": [
+      "msg91.com",
+      "phone91.com"
+    ],
+    "statusValues": [
+      "error",
+      "fail",
+      "failed",
+      "pending",
+      "processing",
+      "rejected",
+      "success",
+      "user_rejected",
+      "verified"
+    ],
+    "responseFields": [
+      "deeplink",
+      "hasError",
+      "message",
+      "redirection_url",
+      "status",
+      "type"
+    ]
+  },
+  "initOptions": {
+    "required": [
+      "tokenAuth",
+      "widgetId",
+      "success"
+    ],
+    "notForwardedAsRequestVariables": [
+      "widgetId",
+      "tokenAuth",
+      "identifier",
+      "failure",
+      "success",
+      "exposeMethods",
+      "apiUrl",
+      "hcaptchaSiteKey",
+      "recaptchaEnterpriseScriptUrl",
+      "recaptchaEnterpriseSiteKey",
+      "recaptchaV3SiteKey",
+      "production",
+      "fallbackApiUrl",
+      "useShadowDOM"
+    ],
+    "exposedGlobals": [
+      "initSendOTP",
+      "sendOtp",
+      "verifyOtp",
+      "retryOtp",
+      "getWidgetData",
+      "isCaptchaVerified",
+      "oneTapWhatsappVerification",
+      "destroyOTPWidget"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "otp-widget-builder-skill",
+  "private": true,
+  "type": "module",
+  "description": "OTP Widget Builder skill: maintainer scripts. The skill itself has no dependencies.",
+  "scripts": {
+    "skill:sync": "node tools/sync/generate.mjs",
+    "skill:check": "node tools/validate.mjs",
+    "skill:test": "node --test tools/test/*.test.mjs",
+    "skill:release": "node tools/release.mjs"
+  }
+}

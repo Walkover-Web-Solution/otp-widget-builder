@@ -1,76 +1,66 @@
-# OTP Widget Builder: a Claude skill
+# OTP Widget Builder
 
-A Claude skill that walks you through building your own **OTP verification widget**, or customizing an existing one. Claude asks you questions one at a time, shows a plan for your approval, then writes the code, tests and docs.
+A skill for AI coding assistants. It adds the **backend side of an MSG91 OTP verification widget** to your project: the API calls, authentication, the widget's live dashboard settings (captcha provider, Truecaller, OTP length, channels, resend timer), validation and resend rules, using only the calls the production MSG91 widget makes.
 
-- **Any stack:** vanilla TypeScript Web Component, React, Angular, Vue, and others. Claude recommends one based on where the widget will run.
-- **Your APIs:** it uses your own send / verify / resend endpoints. It never invents API details and never puts secrets in frontend code.
-- **No `.env` needed for MSG91:** the production and test API hosts and captcha site keys are built in (`references/msg91-environments.md`). Claude asks only for your widget id and tokenAuth.
-- **Your design:** the reference layout, your screenshots or Figma, or a generated design, all themed with your brand colours, logo and text.
-- **Delivery formats:** embeddable `<script>`, npm package, standalone page, or a component inside your existing app. It builds only the ones you need.
-- **Tested and documented:** unit, integration and E2E tests, plus README, API, configuration, integration, customization, architecture, testing and deployment docs and a working demo page. Test results are labelled as mocked or real API.
-
-The OTP flow (timers, resend limits, channel retry, error handling, embedding) is based on the [`production-js` branch](https://github.com/Walkover-Web-Solution/OTP-widget-web/tree/production-js) of Walkover-Web-Solution/OTP-widget-web, the vanilla JavaScript SDK in `core-js/`. The widgets it generates are independent projects with no runtime dependency on that repo.
+**Backend only.** You design and build the UI yourself, with any tool or AI you like. The skill gives you a tested integration module and a short contract (methods to call, state to read) that any UI can use. It does not generate or change UI.
 
 ## Install
 
-### Claude Code (recommended)
-
-In a Claude Code session:
-
-```
-/plugin marketplace add Saurabh186/otp-widget-builder
-/plugin install otp-widget-builder@otp-widget-builder
-```
-
-Or from your shell:
+With the skills CLI:
 
 ```bash
-claude plugin marketplace add Saurabh186/otp-widget-builder
+npx skills add Walkover-Web-Solution/otp-widget-builder --skill otp-widget-builder
 ```
+
+Add `-g` for a global install instead of a project-local one.
+
+Or copy this repository's contents into your assistant's skills folder (for Claude Code: `.claude/skills/otp-widget-builder/`). `SKILL.md` is at the root; it needs `references/`, `templates/`, `scripts/` and `version.json` next to it.
+
+## Use
+
+Ask your assistant, for example: "Add the MSG91 OTP widget backend to this project." You need a widget id and its `tokenAuth` from the MSG91 dashboard (the widget token, not your account authkey).
+
+The assistant copies `templates/msg91-otp-core.js` into your project, wires your widget id and token, writes `.msg91/otp-widget.json` (which version generated the integration), and hands you the list of methods and state your UI uses.
+
+## Versions and updates
+
+- This copy's version: `version.json`. What each release changed: [CHANGELOG.md](CHANGELOG.md).
+- Published version file: `https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/version.json`
+
+Check a project against the latest release:
 
 ```bash
-claude plugin install otp-widget-builder@otp-widget-builder
+node scripts/check-version.mjs --project path/to/your/project
 ```
 
-Then ask Claude for an OTP widget, e.g. *"Create an OTP login widget for our React app"*, or run `/otp-widget-builder:otp-widget-builder`.
+It reads `.msg91/otp-widget.json`, lists the releases since, and says which affect your widget and which are required. The assistant runs the same check at the start of every session on a project that has the marker.
 
-**Manual install (no plugin system):** download `otp-widget-builder.zip` from [Releases](https://github.com/Saurabh186/otp-widget-builder/releases) and unzip it into `~/.claude/skills/` (just you) or `<your-repo>/.claude/skills/` (shared with your team via git). It then runs as `/otp-widget-builder`.
+Update the skill itself by running the install command again, or by replacing the copied folder.
 
-### Claude.ai and Claude Desktop
+What this does and does not do:
 
-1. Download `otp-widget-builder.zip` from [Releases](https://github.com/Saurabh186/otp-widget-builder/releases).
-2. Turn on **Settings → Capabilities → Code execution and file creation** (newer layouts may call it "Create and edit files").
-3. Go to **Customize → Skills**, upload the ZIP, and make sure the skill is switched on.
-4. Ask for an OTP widget in any chat.
+- Nothing notifies you of a release. You find out when an assistant runs the check, or when you run it yourself or from a scheduled job you set up.
+- An installed copy of the skill does not refresh itself.
+- An update changes only the integration file the skill added. Your UI and your own code are not touched; if you edited the integration file, the check says so and the assistant merges instead of overwriting.
+- The checks need network access to `raw.githubusercontent.com`.
 
-On claude.ai, Claude runs code in a sandbox that may not have network or browser access. The skill tells you which checks it couldn't run and gives you the commands to run locally.
-
-## How a session goes
-
-1. **Questions:** new or existing widget, where it runs, formats, identifiers and channels, your API contract (with real request/response examples), OTP rules, design, texts, and what your backend needs on success.
-2. **Plan:** a summary, architecture, file list, dependencies and test plan. Nothing is built until you approve it.
-3. **Build:** config, API client, state machine, UI and theming, entry points, and a demo page with a mock mode.
-4. **Verify:** lint, type check, tests, production build, demo run and responsive checks.
-5. **Docs and handoff:** the full documentation set, plus a final checklist covering open items and anything not verified.
-
-## Repository layout
+## Contents
 
 ```
-.claude-plugin/marketplace.json                   marketplace definition
-plugins/otp-widget-builder/
-├── .claude-plugin/plugin.json                    plugin manifest
-└── skills/otp-widget-builder/
-    ├── SKILL.md                                  workflow and rules
-    ├── references/                               reference-repo architecture, OTP flow, API/security, design, dev and testing guidelines
-    ├── templates/                                project structure, API docs, configuration docs
-    └── examples/                                 new widget, API mapping, customization walkthroughs
+SKILL.md                       rules and workflow for the assistant
+references/                    logic: runtime settings, captcha, Truecaller, flow, UI contract, testing
+references/generated/          API contract generated from the production widget code
+templates/msg91-otp-core.js    the integration module, tested, copied unchanged into projects
+scripts/                       check-version and write-marker, run by the assistant
+version.json, CHANGELOG.md     releases
+tools/                         for maintainers of this repository (see tools/README.md)
 ```
 
-## Security notes
+## Security
 
-- The skill refuses to put private API keys in browser code and treats a successful verification in the widget as a signal only. Your backend must validate the returned token.
-- Never paste production secrets into a chat. Use test credentials or a staging environment for real-API testing.
+- Your backend must validate the token the widget returns before trusting the user.
+- Never put an MSG91 account authkey in browser code or paste production secrets into a chat.
 
 ## License
 
-[MIT](LICENSE). You're free to use, modify and share this skill.
+[MIT](LICENSE)

@@ -1,14 +1,14 @@
 {
   "name": "otp-widget-builder",
-  "description": "A Claude skill that helps you build or customize your own OTP verification widget.",
+  "description": "OTP Widget Builder: backend integration of the MSG91 OTP widget for AI coding assistants. Install with: npx skills add Walkover-Web-Solution/otp-widget-builder --skill otp-widget-builder",
   "owner": {
-    "name": "Saurabh186"
+    "name": "Walkover Web Solution"
   },
   "plugins": [
     {
       "name": "otp-widget-builder",
       "source": "./plugins/otp-widget-builder",
-      "description": "Interactively build or customize a production-ready OTP verification widget on your own APIs, in any frontend stack, with branding, tests and docs."
+      "description": "Adds the backend side of an MSG91 OTP verification widget to a project. The skill moved to the repository root in 2.0.0; this plugin entry points to it."
     }
   ]
 }

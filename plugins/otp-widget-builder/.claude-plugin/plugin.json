@@ -1,13 +1,12 @@
 {
   "name": "otp-widget-builder",
-  "version": "1.2.0",
-  "description": "Interactively build or customize a production-ready OTP verification widget on your own APIs, in any frontend stack, with branding, tests and docs.",
+  "description": "Adds the backend side of an MSG91 OTP verification widget to a project. The skill moved to the repository root in 2.0.0; this plugin entry points to it.",
   "author": {
-    "name": "Saurabh186",
-    "url": "https://github.com/Saurabh186"
+    "name": "Walkover Web Solution",
+    "url": "https://github.com/Walkover-Web-Solution"
   },
-  "homepage": "https://github.com/Saurabh186/otp-widget-builder",
-  "repository": "https://github.com/Saurabh186/otp-widget-builder",
+  "homepage": "https://github.com/Walkover-Web-Solution/otp-widget-builder",
+  "repository": "https://github.com/Walkover-Web-Solution/otp-widget-builder",
   "license": "MIT",
   "keywords": [
     "otp",

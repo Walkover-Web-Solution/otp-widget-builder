@@ -1,0 +1,104 @@
+name: Sync with widget source
+
+# Regenerates references/generated/ from the production widget code and, only when the API
+# contract changed, drafts a release and opens a pull request. Setup: tools/README.md.
+# It never pushes to main and never edits hand-written instructions.
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [source-changed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+env:
+  SOURCE_REPOSITORY: Walkover-Web-Solution/OTP-widget-web
+  SOURCE_BRANCH: production-js
+  SYNC_BRANCH: sync/widget-source
+  GENERATED_DIR: references/generated
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Token for the private widget source is configured
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        run: |
+          if [ -z "$SOURCE_REPO_TOKEN" ]; then
+            echo "::error title=Sync cannot run::The secret SOURCE_REPO_TOKEN is missing. ${SOURCE_REPOSITORY} is private; see tools/README.md."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: ${{ env.SOURCE_BRANCH }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: .widget-source
+          sparse-checkout: core-js/src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regenerate references
+        id: generate
+        run: |
+          cp "$GENERATED_DIR/contract.json" "$RUNNER_TEMP/contract.before.json"
+          node tools/sync/generate.mjs --source .widget-source
+          source_sha="$(git -C .widget-source rev-parse --short HEAD)"
+          rm -rf .widget-source
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The API contract is unchanged at ${SOURCE_BRANCH}@${source_sha}. No release."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Only generated files changed
+        if: steps.generate.outputs.changed == 'true'
+        run: |
+          outside="$(git status --porcelain | awk '{print $2}' | grep -v "^${GENERATED_DIR}/" || true)"
+          if [ -n "$outside" ]; then
+            echo "::error::The generator changed files outside ${GENERATED_DIR}: $outside"
+            exit 1
+          fi
+      - name: Draft the release
+        if: steps.generate.outputs.changed == 'true'
+        run: node tools/release.mjs --from-sync --old "$RUNNER_TEMP/contract.before.json"
+      - name: Open or update the pull request
+        if: steps.generate.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.generate.outputs.source_sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$SYNC_BRANCH"
+          git add "$GENERATED_DIR" version.json CHANGELOG.md
+          git commit -m "Sync API contract with ${SOURCE_BRANCH}@${SOURCE_SHA} and draft a release"
+          git push --force origin "$SYNC_BRANCH"
+          body="The production widget's API contract changed at \`${SOURCE_BRANCH}@${SOURCE_SHA}\`. This pull request regenerates \`${GENERATED_DIR}\` and drafts a release in \`version.json\` and \`CHANGELOG.md\`.
+
+          Before merging:
+          1. Rewrite the draft summary and check \`affects_existing\` and \`update_required\` (the check fails while the summary starts with DRAFT).
+          2. If the check fails on the integration module or the field map, production now does something the hand-written files do not cover: update them in this pull request.
+
+          Merging publishes the release: \`version.json\` on main is what the MSG91 panel and \`scripts/check-version.mjs\` read."
+          if [ -n "$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr comment "$SYNC_BRANCH" --body "Updated for ${SOURCE_BRANCH}@${SOURCE_SHA}."
+          else
+            gh pr create --base main --head "$SYNC_BRANCH" --title "Sync API contract with the widget source" --body "$body"
+          fi
+      - name: Validate and test what was opened
+        if: steps.generate.outputs.changed == 'true'
+        run: |
+          node tools/validate.mjs || echo "::warning::Validation fails on the sync branch. See the pull request."
+          npm run skill:test || echo "::warning::Tests fail on the sync branch: the integration module needs updating for the new contract. See the pull request."
