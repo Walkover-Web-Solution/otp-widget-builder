@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedBy": "tools/sync/generate.mjs",
+  "generatedBy": "scripts/widget-version/contract.mjs",
   "source": {
     "repository": "Walkover-Web-Solution/OTP-widget-web",
     "branch": "production-js",
@@ -16,7 +16,7 @@
       "core-js/src/truecaller/truecaller.constants.js",
       "core-js/src/truecaller/truecaller.utils.js"
     ],
-    "sourceHash": "30ff3daeaf40fab6"
+    "sourceHash": "d0122b277ce2cc6c"
   },
   "transport": {
     "defaultApiUrlWhenEnvUnset": "https://test.msg91.com/api/v5",

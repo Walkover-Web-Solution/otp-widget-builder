@@ -2,7 +2,7 @@
 
 const banner = (contract) => `<!-- GENERATED FILE. Do not edit by hand.
      Source: ${contract.source.repository}@${contract.source.branch}, ${contract.source.files.length} files under core-js/src (contract hash ${contract.source.sourceHash}).
-     Regenerate: npm run skill:sync -->`;
+     Rendered from the contract the widget source publishes. Update: npm run skill:sync -->`;
 
 const code = (value) => `\`${value}\``;
 const list = (values) => (values.length ? values.map(code).join(', ') : 'none');

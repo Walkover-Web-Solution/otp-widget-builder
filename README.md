@@ -24,25 +24,34 @@ The assistant copies `templates/msg91-otp-core.js` into your project, wires your
 
 ## Versions and updates
 
-- This copy's version: `version.json`. What each release changed: [CHANGELOG.md](CHANGELOG.md).
-- Published version file: `https://verify.msg91.com/skill/version.json`. It is served by the widget's own deployment, next to `otp-provider.js`, so every environment has one at `<folder of otp-provider.js>/skill/version.json`. Projects check the production one unless told otherwise (`--url`).
+The OTP widget publishes its own version information next to the widget script. That is the source of truth; this repository carries copies.
 
-Check a project against the latest release:
+| What | URL |
+| --- | --- |
+| Version metadata | `https://verify.msg91.com/skill/version.json` |
+| Release notes | `https://verify.msg91.com/skill/CHANGELOG.md` |
+| Version check script | `https://verify.msg91.com/skill/check-version.mjs` |
+
+Check a project against the latest release, from the project folder:
 
 ```bash
-node scripts/check-version.mjs --project path/to/your/project
+curl -fsSL https://verify.msg91.com/skill/check-version.mjs -o check-version.mjs
 ```
 
-It reads `.msg91/otp-widget.json`, lists the releases since, and says which affect your widget and which are required. The assistant runs the same check at the start of every session on a project that has the marker.
+```bash
+node check-version.mjs
+```
+
+It reads `.msg91/otp-widget.json`, lists the releases since, and says which affect your widget, which are required, and how to migrate. It makes one GET request and sends nothing about your project. The assistant runs the same check (from `scripts/`) at the start of every session on a project that has the marker.
 
 Update the skill itself by running the install command again, or by replacing the copied folder.
 
 What this does and does not do:
 
 - Nothing notifies you of a release. You find out when an assistant runs the check, or when you run it yourself or from a scheduled job you set up.
-- An installed copy of the skill does not refresh itself.
+- An installed copy of the skill does not refresh itself, and a generated widget does not update itself.
 - An update changes only the integration file the skill added. Your UI and your own code are not touched; if you edited the integration file, the check says so and the assistant merges instead of overwriting.
-- The checks need network access to `verify.msg91.com` (versions) and `raw.githubusercontent.com` (API contract).
+- The checks need network access to `verify.msg91.com`.
 
 ## Contents
 
@@ -52,7 +61,7 @@ references/                    logic: runtime settings, captcha, Truecaller, flo
 references/generated/          API contract generated from the production widget code
 templates/msg91-otp-core.js    the integration module, tested, copied unchanged into projects
 scripts/                       check-version and write-marker, run by the assistant
-version.json, CHANGELOG.md     releases
+version.json, CHANGELOG.md     copies of what the widget publishes
 tools/                         for maintainers of this repository (see tools/README.md)
 ```
 

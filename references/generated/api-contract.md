@@ -1,12 +1,12 @@
 <!-- GENERATED FILE. Do not edit by hand.
-     Source: Walkover-Web-Solution/OTP-widget-web@production-js, 10 files under core-js/src (contract hash 30ff3daeaf40fab6).
-     Regenerate: npm run skill:sync -->
+     Source: Walkover-Web-Solution/OTP-widget-web@production-js, 10 files under core-js/src (contract hash d0122b277ce2cc6c).
+     Rendered from the contract the widget source publishes. Update: npm run skill:sync -->
 
 # MSG91 OTP widget API contract
 
 This is what the production widget (`core-js/src`, branch `production-js`) sends and reads. It is derived from the client code, not from a backend specification: a field listed here is one the client uses, and a field not listed here is one the client never touches. Do not use an endpoint, parameter, header or response field that is absent from this file.
 
-Contract hash: `30ff3daeaf40fab6` (`source.sourceHash` in `contract.json`). It changes only when something in this contract changes.
+Contract hash: `d0122b277ce2cc6c` (`source.sourceHash` in `contract.json`). It changes only when something in this contract changes.
 
 ## Transport
 

@@ -1,13 +1,19 @@
 #!/usr/bin/env node
-// Tells whether a project's OTP integration was generated with an older version of this skill,
-// and what changed since. No dependencies. Needs Node 18+ (for fetch).
+// Tells whether a project's OTP integration was generated with an older version, and what changed
+// since. Published with the widget at https://verify.msg91.com/skill/check-version.mjs.
+// No dependencies. Needs Node 18+ (for fetch).
 //
-//   node scripts/check-version.mjs                     read .msg91/otp-widget.json in the current folder
-//   node scripts/check-version.mjs --project <dir>     ...in another project folder
-//   node scripts/check-version.mjs --from 2.0.0        no marker file: compare from this version
-//   node scripts/check-version.mjs --json              machine-readable output
-//   node scripts/check-version.mjs --url <url|file>    another version.json, e.g. a test environment:
-//                                                      <folder of its otp-provider.js>/skill/version.json
+// Get it and run it from the project folder:
+//   curl -fsSL https://verify.msg91.com/skill/check-version.mjs -o check-version.mjs
+//   node check-version.mjs                     reads .msg91/otp-widget.json in the current folder
+//   node check-version.mjs --project <dir>     ...in another project folder
+//   node check-version.mjs --from 2.0.0        no marker file: compare from this version
+//   node check-version.mjs --json              machine-readable output
+//   node check-version.mjs --url <url|file>    another environment's version file:
+//                                              <folder of its otp-provider.js>/skill/version.json
+//
+// It makes one plain GET request for the version file. It sends nothing about the project: no
+// widget id, no token, no project data.
 //
 // Exit code: 0 up to date, 10 newer version available, 20 an update is required, 2 could not check.
 
@@ -41,7 +47,7 @@ function compare(a, b) {
 
 async function loadVersionFile(location) {
     if (/^https?:\/\//.test(location)) {
-        const response = await fetch(location, { headers: { Accept: 'application/json' } });
+        const response = await fetch(location, { headers: { Accept: 'application/json' }, credentials: 'omit' });
         if (!response.ok) {
             throw new Error(`HTTP ${response.status} from ${location}`);
         }
@@ -84,6 +90,7 @@ async function main() {
         }
     }
     const from = option('--from') || marker?.version;
+    const versionUrl = option('--url') || marker?.versionUrl || DEFAULT_URL;
     if (!parseVersion(from)) {
         fail(
             marker
@@ -95,7 +102,7 @@ async function main() {
 
     let published;
     try {
-        published = await loadVersionFile(option('--url') || DEFAULT_URL);
+        published = await loadVersionFile(versionUrl);
     } catch (error) {
         fail(error.message, asJson);
     }

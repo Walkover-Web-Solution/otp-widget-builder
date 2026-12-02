@@ -4,12 +4,14 @@
 // the widget source (--source <dir>, $OTP_WIDGET_SOURCE or ../OTP-widget-web) it also checks that
 // the generated references are current.
 //   node tools/validate.mjs [--source <dir>]
+// version.json, CHANGELOG.md, the contract and scripts/check-version.mjs are copies of what the
+// widget source publishes; they are checked for shape here and for freshness with a source checkout.
 // Exits 1 and prints every problem when validation fails.
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { staleFiles } from './sync/generate.mjs';
+import { outOfDate } from './sync/pull.mjs';
 import {
     CONTRACT_URL, GENERATED_DIR, GENERATED_FILES, INSTRUCTIONS_URL, MARKER_FILE, RELEASE_NOTES_URL, SKILL_NAME, SKILL_ROOT, SKILL_URL,
     VERSION_URL, WIDGET, resolveSourceRoot,
@@ -110,12 +112,13 @@ export function validateSkill(skillRoot = SKILL_ROOT, sourceRoot = null) {
         problem(`plugin manifests: ${error.message}`);
     }
 
-    // 2. Generated files are current (needs the widget source) and only the expected ones exist
+    // 2. The copies of what the widget source publishes are current (needs the source) and
+    //    only the expected files exist in the generated folder
     if (sourceRoot) {
         try {
-            staleFiles(skillRoot, sourceRoot).forEach((file) => problem(`stale generated file: ${file} (run "npm run skill:sync")`));
+            outOfDate(skillRoot, sourceRoot).forEach((file) => problem(`out of date with the widget source: ${file} (run "npm run skill:sync")`));
         } catch (error) {
-            problem(`generator failed: ${error.message}`);
+            problem(`sync check failed: ${error.message}`);
             return problems;
         }
     }
@@ -214,7 +217,7 @@ export function validateSkill(skillRoot = SKILL_ROOT, sourceRoot = null) {
     if (!skill.includes(CONTRACT_URL)) {
         problem(`SKILL.md: Step 0 must fetch ${CONTRACT_URL} (see tools/sync/paths.mjs)`);
     }
-    ['scripts/check-version.mjs', 'scripts/check-version.sh'].forEach((relative) => {
+    ['scripts/check-version.mjs', 'scripts/check-version.sh', 'scripts/write-marker.mjs', 'SKILL.md'].forEach((relative) => {
         if (!read(relative).includes(VERSION_URL)) {
             problem(`${relative}: must use ${VERSION_URL}`);
         }
@@ -285,10 +288,10 @@ export function validateVersionFile(doc, changelog) {
     return problems;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
     const sourceRoot = resolveSourceRoot();
     if (!sourceRoot) {
-        console.log('No widget source checkout found: skipping the "generated references are current" check.');
+        console.log('No widget source checkout found: the copies of what the source publishes were not checked for freshness.');
     }
     const problems = validateSkill(SKILL_ROOT, sourceRoot);
     if (problems.length) {

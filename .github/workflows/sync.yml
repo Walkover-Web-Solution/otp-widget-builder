@@ -1,7 +1,8 @@
 name: Sync with widget source
 
-# Regenerates references/generated/ from the production widget code and, only when the API
-# contract changed, drafts a release and opens a pull request. Setup: tools/README.md.
+# Copies what the widget source publishes (version metadata, release notes, API contract, check
+# script) into this repository and opens a pull request when anything changed.
+# Releases are cut in the widget source, not here. Setup: tools/README.md.
 # It never pushes to main and never edits hand-written instructions.
 
 on:
@@ -23,7 +24,6 @@ env:
   SOURCE_REPOSITORY: Walkover-Web-Solution/OTP-widget-web
   SOURCE_BRANCH: production-js
   SYNC_BRANCH: sync/widget-source
-  GENERATED_DIR: references/generated
 
 jobs:
   sync:
@@ -44,75 +44,54 @@ jobs:
           ref: ${{ env.SOURCE_BRANCH }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: .widget-source
-          sparse-checkout: |
-            core-js/src
-            core-js/public
+          sparse-checkout: core-js/public/skill
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: The version file the widget deploys matches this repository
-        id: deployed
+      - name: Pull what the widget publishes
+        id: pull
         run: |
-          if node tools/publish-version.mjs --source .widget-source --check; then
-            echo "same=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "same=false" >> "$GITHUB_OUTPUT"
-            echo "::error title=Published version file is out of date::core-js/public/skill/version.json in ${SOURCE_REPOSITORY} differs from version.json here. Run tools/publish-version.mjs and open a pull request in the widget source (tools/README.md)."
-          fi
-      - name: Regenerate references
-        id: generate
-        run: |
-          cp "$GENERATED_DIR/contract.json" "$RUNNER_TEMP/contract.before.json"
-          node tools/sync/generate.mjs --source .widget-source
+          node tools/sync/pull.mjs --source .widget-source
           source_sha="$(git -C .widget-source rev-parse --short HEAD)"
           rm -rf .widget-source
           echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
           if [ -z "$(git status --porcelain)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "The API contract is unchanged at ${SOURCE_BRANCH}@${source_sha}. No release."
+            echo "Already in step with ${SOURCE_BRANCH}@${source_sha}."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Only generated files changed
-        if: steps.generate.outputs.changed == 'true'
+      - name: Only the copies changed
+        if: steps.pull.outputs.changed == 'true'
         run: |
-          outside="$(git status --porcelain | awk '{print $2}' | grep -v "^${GENERATED_DIR}/" || true)"
+          outside="$(git status --porcelain | awk '{print $2}' | grep -v -E '^(version\.json|CHANGELOG\.md|scripts/check-version\.mjs|references/generated/)' || true)"
           if [ -n "$outside" ]; then
-            echo "::error::The generator changed files outside ${GENERATED_DIR}: $outside"
+            echo "::error::The sync changed files it does not own: $outside"
             exit 1
           fi
-      - name: Draft the release
-        if: steps.generate.outputs.changed == 'true'
-        run: node tools/release.mjs --from-sync --old "$RUNNER_TEMP/contract.before.json"
       - name: Open or update the pull request
-        if: steps.generate.outputs.changed == 'true'
+        if: steps.pull.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ steps.generate.outputs.source_sha }}
+          SOURCE_SHA: ${{ steps.pull.outputs.source_sha }}
         run: |
+          version="$(node -p "require('./version.json').version")"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$SYNC_BRANCH"
-          git add "$GENERATED_DIR" version.json CHANGELOG.md
-          git commit -m "Sync API contract with ${SOURCE_BRANCH}@${SOURCE_SHA} and draft a release"
+          git add version.json CHANGELOG.md scripts/check-version.mjs references/generated
+          git commit -m "Sync with ${SOURCE_BRANCH}@${SOURCE_SHA} (widget version ${version})"
           git push --force origin "$SYNC_BRANCH"
-          body="The production widget's API contract changed at \`${SOURCE_BRANCH}@${SOURCE_SHA}\`. This pull request regenerates \`${GENERATED_DIR}\` and drafts a release in \`version.json\` and \`CHANGELOG.md\`.
+          body="The widget source published a change at \`${SOURCE_BRANCH}@${SOURCE_SHA}\` (version ${version}). This pull request updates the copies held here and the references rendered from the contract. Nothing hand-written is changed.
 
-          Before merging:
-          1. Rewrite the draft summary and check \`affects_existing\` and \`update_required\` (the check fails while the summary starts with DRAFT).
-          2. If the check fails on the integration module or the field map, production now does something the hand-written files do not cover: update them in this pull request.
-
-          Merging publishes the release: \`version.json\` on main is what the MSG91 panel and \`scripts/check-version.mjs\` read."
+          If the check on this pull request fails, the integration module or the instructions no longer match the published contract: fix them in this pull request (tools/README.md)."
           if [ -n "$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number')" ]; then
-            gh pr comment "$SYNC_BRANCH" --body "Updated for ${SOURCE_BRANCH}@${SOURCE_SHA}."
+            gh pr comment "$SYNC_BRANCH" --body "Updated for ${SOURCE_BRANCH}@${SOURCE_SHA} (version ${version})."
           else
-            gh pr create --base main --head "$SYNC_BRANCH" --title "Sync API contract with the widget source" --body "$body"
+            gh pr create --base main --head "$SYNC_BRANCH" --title "Sync with the widget source (version ${version})" --body "$body"
           fi
       - name: Validate and test what was opened
-        if: steps.generate.outputs.changed == 'true'
+        if: steps.pull.outputs.changed == 'true'
         run: |
           node tools/validate.mjs || echo "::warning::Validation fails on the sync branch. See the pull request."
           npm run skill:test || echo "::warning::Tests fail on the sync branch: the integration module needs updating for the new contract. See the pull request."
-      - name: Fail if the published version file is out of date
-        if: steps.deployed.outputs.same == 'false'
-        run: exit 1

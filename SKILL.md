@@ -27,7 +27,16 @@ Two things went wrong with widgets built by earlier versions of this skill, and 
 
 ## Step 0: check versions before anything else
 
-An installed copy of this skill does not refresh itself, and nothing notifies a user about a new release. So every run starts with two checks. Both need network access; if it is missing, say so and continue with what is bundled.
+The OTP widget's own deployment publishes its version information next to the widget script. Those URLs are the source of truth, not this copy of the skill:
+
+| What | URL |
+| --- | --- |
+| Version metadata | `https://verify.msg91.com/skill/version.json` |
+| Release notes | `https://verify.msg91.com/skill/CHANGELOG.md` |
+| Version check script | `https://verify.msg91.com/skill/check-version.mjs` |
+| API contract | `https://verify.msg91.com/skill/contract.json` |
+
+An installed copy of this skill does not refresh itself, a generated widget does not update itself, and nothing notifies a user about a release. So every run starts with these checks. They need network access; if it is missing, say so and continue with what is bundled.
 
 **a. The project.** If the project has `.msg91/otp-widget.json`, it was generated with this skill. Run:
 
@@ -35,15 +44,17 @@ An installed copy of this skill does not refresh itself, and nothing notifies a 
 node <this skill's folder>/scripts/check-version.mjs --project <project folder>
 ```
 
-(`scripts/check-version.sh` is the same with a shell wrapper.) It reads the version file published by the production widget deployment, `https://verify.msg91.com/skill/version.json`. For a widget on another environment add `--url <folder of that environment's otp-provider.js>/skill/version.json`. Exit code 0 means up to date, 10 a newer release exists, 20 a release must be applied for the widget to keep working, 2 the check could not run. Tell the user the result in plain words before doing anything else: which version the project has, which is the latest, what changed, whether it affects their widget and whether it is required. Then follow "Updating an existing project" below if they want it. Never say "up to date" when the check could not run.
+(`scripts/check-version.sh` is a shell wrapper for it. The same script can be downloaded from the URL above.) It makes one GET request for the version file and sends nothing about the project. For a widget on another environment add `--url <folder of that environment's otp-provider.js>/skill/version.json`.
 
-**b. The API contract.** Fetch `https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/references/generated/contract.json` (web-fetch tool or `curl -fsSL <url>`) and compare its `source.sourceHash` with the bundled `references/generated/contract.json`.
+Exit code 0 means up to date, 10 a newer release exists, 20 a release must be applied for the widget to keep working, 2 the check could not run. Before doing anything else, tell the user the result in plain words: which version the project has, which is the latest, what changed, whether it affects their widget and whether it is required. For the detail, read the release notes at the URL above and explain the changes and the migration steps. Then follow "Updating an existing project" below if they want it. Never say "up to date" when the check could not run.
+
+**b. The API contract.** Fetch `https://verify.msg91.com/skill/contract.json` (web-fetch tool or `curl -fsSL <url>`) and compare its `source.sourceHash` with the bundled `references/generated/contract.json`.
 
 - Same hash: use the bundled files.
-- Different hash: the fetched contract is the current one. Use it for every API detail, and tell the user this copy of the skill is older than the published one and how to update it (README, "Update").
+- Different hash: the fetched contract is the current one. Use it for every API detail, and tell the user this copy of the skill is older than what the widget publishes and how to update it (README, "Update").
 - Fetch failed: use the bundled contract and tell the user, in your first reply, that a newer contract could not be checked, with the bundled `sourceHash`.
 
-The version of this copy of the skill is in the bundled `version.json`. Do not use any other document as the API contract.
+The version this copy of the skill was built for is in the bundled `version.json`. Do not use any other document as the API contract.
 
 ## Reference files
 
@@ -62,7 +73,7 @@ The version of this copy of the skill is in the bundled `version.json`. Do not u
 | `references/testing.md` | Testing the integration and the final report |
 | `templates/msg91-otp-core.js` | The whole integration layer, tested, ready to copy. Start from this instead of writing API code |
 | `scripts/check-version.mjs`, `scripts/write-marker.mjs` | Run them; do not re-implement them |
-| `version.json`, `CHANGELOG.md` | This copy's version and what each release changed |
+| `version.json`, `CHANGELOG.md` | Copies of what the widget publishes: the version this copy was built for and what each release changed |
 
 ## Workflow
 
@@ -105,7 +116,7 @@ Write the marker file so later sessions can tell what this project was generated
 node <this skill's folder>/scripts/write-marker.mjs --project <project folder> --integration <path of each integration file you added>
 ```
 
-It creates `.msg91/otp-widget.json` (skill, version, date, contract hash, checksum of each integration file; no credentials). Tell the user to commit it.
+It creates `.msg91/otp-widget.json`: skill name, widget type, version, date, contract hash, the version and release-notes URLs, and a checksum of each integration file. It holds no widget id, token or other credential. Tell the user to commit it.
 
 ### 7. Hand over
 
@@ -114,7 +125,7 @@ Give the user:
 - what was added and where, and which path;
 - the UI contract for their project, taken from `references/ui-contract.md`: the methods their UI calls, the state it reads, the one element it must provide (the captcha container), and the rules it must respect;
 - the skill version and contract `sourceHash` used, whether the contract was the live or the bundled one, and that `.msg91/otp-widget.json` records them;
-- how to check for updates later: run `scripts/check-version.mjs` (nothing does it automatically unless they schedule it);
+- how to check for updates later: download and run `https://verify.msg91.com/skill/check-version.mjs` in the project (the command is in the marker file). Nothing does it automatically unless they schedule it;
 - each test with its result, labelled **mocked** or **real API**, and what could not be run and why;
 - anything in the request that production does not support (say so plainly instead of building an approximation).
 
@@ -122,7 +133,7 @@ Give the user:
 
 When Step 0a reports a newer release and the user wants it:
 
-1. Read the releases it lists. Apply only what they describe.
+1. Read the releases it lists and the release notes (`releaseNotesUrl` in the marker). Explain them to the user, including any migration steps for a breaking change. Apply only what they describe.
 2. Change only the integration layer: the files listed under `integration` in the marker (normally the copy of `msg91-otp-core.js`). Never edit the user's UI, styles or their own wrapper code as part of an update.
 3. If check-version says an integration file was **modified** in the project, do not overwrite it. Show the user the difference between their file and the new one, and merge with their agreement.
 4. If a release needs something from the UI (a new state value to read, a new method to call), do not change the UI: add it to the hand-over as a change the user makes.

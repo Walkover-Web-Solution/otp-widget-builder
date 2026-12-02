@@ -13,6 +13,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MARKER = '.msg91/otp-widget.json';
+// Published by the widget's production deployment, next to otp-provider.js.
+const VERSION_URL = 'https://verify.msg91.com/skill/version.json';
+const CHECK_SCRIPT_URL = 'https://verify.msg91.com/skill/check-version.mjs';
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function options(name) {
@@ -44,14 +47,16 @@ const marker = {
     generated: previous?.generated || today,
     ...(previous ? { updated: today, previousVersion: previous.version } : {}),
     contractHash: contract.source.sourceHash,
+    versionUrl: VERSION_URL,
+    releaseNotesUrl: version.release_notes_url,
     integration: files.map((file) => {
         const relative = path.relative(projectDir, path.resolve(projectDir, file)).split(path.sep).join('/');
         return { path: relative, sha256: createHash('sha256').update(readFileSync(path.resolve(projectDir, file))).digest('hex') };
     }),
-    check: 'node <skill folder>/scripts/check-version.mjs --project .',
+    check: `curl -fsSL ${CHECK_SCRIPT_URL} -o check-version.mjs && node check-version.mjs`,
 };
 
 mkdirSync(path.dirname(markerPath), { recursive: true });
 writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`);
 console.log(`${previous ? 'Updated' : 'Wrote'} ${MARKER}: ${marker.skill} ${marker.version}, contract ${marker.contractHash}.`);
-console.log('Commit this file with the project. It contains no credentials.');
+console.log('Commit this file with the project. It holds no widget id, token or other credential.');

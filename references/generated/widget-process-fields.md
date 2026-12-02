@@ -1,6 +1,6 @@
 <!-- GENERATED FILE. Do not edit by hand.
-     Source: Walkover-Web-Solution/OTP-widget-web@production-js, 10 files under core-js/src (contract hash 30ff3daeaf40fab6).
-     Regenerate: npm run skill:sync -->
+     Source: Walkover-Web-Solution/OTP-widget-web@production-js, 10 files under core-js/src (contract hash d0122b277ce2cc6c).
+     Rendered from the contract the widget source publishes. Update: npm run skill:sync -->
 
 # `getWidgetProcess` fields the production widget reads
 

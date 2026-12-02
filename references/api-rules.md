@@ -2,7 +2,7 @@
 
 ## One contract, one place
 
-The API contract lives in `generated/contract.json` (machine-readable) and `generated/api-contract.md` (the same content, readable). Both are generated from the production code in `OTP-widget-web@production-js` by `tools/sync/generate.mjs` in this skill's repository, and regenerated when that code changes. No other file in this skill restates an endpoint's payload or response; they link to the contract. If two documents ever disagree, the generated contract wins, and the production code wins over the contract.
+The API contract lives in `generated/contract.json` (machine-readable) and `generated/api-contract.md` (the same content, readable). The contract is generated from the production code in the widget's own repository and published with the widget; this skill carries a copy and a readable rendering of it. No other file in this skill restates an endpoint's payload or response; they link to the contract. If two documents ever disagree, the generated contract wins, and the production code wins over the contract.
 
 The contract is derived from the client code. It lists what the production widget sends and what it reads. It is not a backend specification, so it does not list fields the backend accepts or returns that the widget does not use.
 
@@ -43,17 +43,21 @@ Production retries a request once on a second host when the first attempt fails 
 
 ## Keeping the contract and the skill current
 
+The widget's own repository owns the version metadata, the release notes, the check script and the API contract, and its deployment publishes them next to the widget script (URLs in SKILL.md, Step 0). This skill holds copies.
+
 | Step | What happens | Who |
 | --- | --- | --- |
-| Production code changes | A scheduled job in the skill's repository regenerates the contract from the widget source. If nothing about the contract changed, nothing happens | GitHub Actions in the skill repository |
-| The contract changed | The job opens a pull request with the regenerated files and a drafted release (version bump, `CHANGELOG.md`, `version.json`). A person reviews and merges it | GitHub Actions, then a maintainer |
-| An assistant starts a task | It runs `scripts/check-version.mjs` for the project and fetches the published `contract.json` (SKILL.md, Step 0) | The assistant, every run |
-| Network not available | It uses the bundled copy and tells the user what it could not check | The assistant |
+| The widget's code changes something integrations depend on | The widget repository's check fails until a release is cut in the same pull request: contract regenerated, an entry in the version file and release notes, with migration steps when it is breaking | Widget developers |
+| That change is deployed | The published URLs serve the new version | Widget deployment |
+| The skill repository syncs | A scheduled job copies the published files into the skill and opens a pull request; its tests fail if the integration module no longer matches the contract | GitHub Actions, then a maintainer |
+| An assistant starts a task | It runs the version check for the project and fetches the published contract (SKILL.md, Step 0) | The assistant, every run |
+| Network not available | It uses the bundled copies and tells the user what it could not check | The assistant |
 
 Limits, stated plainly:
 
 - An installed skill is a set of files on the user's machine. Nothing changes those files until the user updates the skill (README, "Update").
-- Nobody is notified of a release. A user learns of one when an assistant runs the check at the start of a session, or when they run `scripts/check-version.mjs` themselves or from a scheduled job they set up.
+- A generated widget does not change by itself either.
+- Nobody is notified of a release. A user learns of one when an assistant runs the check at the start of a session, or when they run the check script themselves or from a scheduled job they set up.
 - The fetch in Step 0 gives the assistant the current API contract for that run. It does not update the skill's instructions or the integration module.
 - Offline, or in a sandbox without network access, the bundled files are all there is.
 
