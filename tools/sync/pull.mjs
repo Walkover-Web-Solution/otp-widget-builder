@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Brings this repository in step with what the widget source publishes: copies version.json,
-// CHANGELOG.md, contract.json and check-version.mjs from the source's published folder and renders
+// CHANGELOG.txt, contract.json and check-version.js from the source's published folder and renders
 // the readable references from the contract. Those files are never edited here.
 //   node tools/sync/pull.mjs --source <dir>          update the copies
 //   node tools/sync/pull.mjs --source <dir> --check  exit 1 if a copy is out of date

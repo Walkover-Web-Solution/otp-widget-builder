@@ -32,8 +32,8 @@ The OTP widget's own deployment publishes its version information next to the wi
 | What | URL |
 | --- | --- |
 | Version metadata | `https://verify.msg91.com/skill/version.json` |
-| Release notes | `https://verify.msg91.com/skill/CHANGELOG.md` |
-| Version check script | `https://verify.msg91.com/skill/check-version.mjs` |
+| Release notes | `https://verify.msg91.com/skill/CHANGELOG.txt` |
+| Version check script | `https://verify.msg91.com/skill/check-version.js` |
 | API contract | `https://verify.msg91.com/skill/contract.json` |
 
 An installed copy of this skill does not refresh itself, a generated widget does not update itself, and nothing notifies a user about a release. So every run starts with these checks. They need network access; if it is missing, say so and continue with what is bundled.
@@ -125,7 +125,7 @@ Give the user:
 - what was added and where, and which path;
 - the UI contract for their project, taken from `references/ui-contract.md`: the methods their UI calls, the state it reads, the one element it must provide (the captcha container), and the rules it must respect;
 - the skill version and contract `sourceHash` used, whether the contract was the live or the bundled one, and that `.msg91/otp-widget.json` records them;
-- how to check for updates later: download and run `https://verify.msg91.com/skill/check-version.mjs` in the project (the command is in the marker file). Nothing does it automatically unless they schedule it;
+- how to check for updates later: download and run `https://verify.msg91.com/skill/check-version.js` in the project (the command is in the marker file). Nothing does it automatically unless they schedule it;
 - each test with its result, labelled **mocked** or **real API**, and what could not be run and why;
 - anything in the request that production does not support (say so plainly instead of building an approximation).
 

@@ -29,13 +29,13 @@ The OTP widget publishes its own version information next to the widget script. 
 | What | URL |
 | --- | --- |
 | Version metadata | `https://verify.msg91.com/skill/version.json` |
-| Release notes | `https://verify.msg91.com/skill/CHANGELOG.md` |
-| Version check script | `https://verify.msg91.com/skill/check-version.mjs` |
+| Release notes | `https://verify.msg91.com/skill/CHANGELOG.txt` |
+| Version check script | `https://verify.msg91.com/skill/check-version.js` |
 
 Check a project against the latest release, from the project folder:
 
 ```bash
-curl -fsSL https://verify.msg91.com/skill/check-version.mjs -o check-version.mjs
+curl -fsSL https://verify.msg91.com/skill/check-version.js -o check-version.mjs
 ```
 
 ```bash

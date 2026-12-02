@@ -19,4 +19,4 @@ To update an existing project:
 
 1. Widgets generated with 1.x keep working until a dashboard setting changes (captcha provider, Truecaller, OTP length, channels). To make them follow the dashboard, ask your AI assistant, with this skill installed: "bring this project's OTP integration in line with otp-widget-builder 2.0.0".
 2. The assistant replaces the project's hand-written API code with templates/msg91-otp-core.js and removes settings that were written into the code. It does not change your UI; it tells you which values your UI must now read from the integration's state.
-3. It then writes .msg91/otp-widget.json so later releases can be found with the check script published at https://verify.msg91.com/skill/check-version.mjs.
+3. It then writes .msg91/otp-widget.json so later releases can be found with the check script published at https://verify.msg91.com/skill/check-version.js.

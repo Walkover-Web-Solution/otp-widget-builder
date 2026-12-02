@@ -15,9 +15,9 @@ export const SOURCE_PUBLISHED_DIR = 'core-js/public/skill';
 // file in the source's published folder -> where its copy lives here
 export const PULLED_FILES = {
     'version.json': 'version.json',
-    'CHANGELOG.md': 'CHANGELOG.md',
+    'CHANGELOG.txt': 'CHANGELOG.md',
     'contract.json': `${GENERATED_DIR}/contract.json`,
-    'check-version.mjs': 'scripts/check-version.mjs',
+    'check-version.js': 'scripts/check-version.mjs',
 };
 
 export const SKILL_NAME = 'otp-widget-builder';
@@ -32,9 +32,9 @@ export const INSTRUCTIONS_URL = `${RAW_BASE}/SKILL.md`;
 // Published by the production widget deployment, next to otp-provider.js.
 export const PUBLISHED_BASE = 'https://verify.msg91.com/skill';
 export const VERSION_URL = `${PUBLISHED_BASE}/version.json`;
-export const RELEASE_NOTES_URL = `${PUBLISHED_BASE}/CHANGELOG.md`;
+export const RELEASE_NOTES_URL = `${PUBLISHED_BASE}/CHANGELOG.txt`;
 export const CONTRACT_URL = `${PUBLISHED_BASE}/contract.json`;
-export const CHECK_SCRIPT_URL = `${PUBLISHED_BASE}/check-version.mjs`;
+export const CHECK_SCRIPT_URL = `${PUBLISHED_BASE}/check-version.js`;
 
 // Where a checkout of the widget source is: --source <dir>, $OTP_WIDGET_SOURCE, or a sibling folder.
 export function resolveSourceRoot(argv = process.argv) {

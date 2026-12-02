@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const MARKER = '.msg91/otp-widget.json';
 // Published by the widget's production deployment, next to otp-provider.js.
 const VERSION_URL = 'https://verify.msg91.com/skill/version.json';
-const CHECK_SCRIPT_URL = 'https://verify.msg91.com/skill/check-version.mjs';
+const CHECK_SCRIPT_URL = 'https://verify.msg91.com/skill/check-version.js';
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function options(name) {
