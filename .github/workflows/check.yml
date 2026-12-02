@@ -1,0 +1,24 @@
+name: Check skill
+
+# Validates the skill and runs its tests on every change to this repository.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Structure, links, version files, nothing invented
+        run: node tools/validate.mjs
+      - name: Tests
+        run: npm run skill:test
