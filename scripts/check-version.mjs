@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Tells whether a project's OTP integration was generated with an older version, and what changed
-// since. Published with the widget at https://verify.msg91.com/skill/check-version.mjs.
-// No dependencies. Needs Node 18+ (for fetch).
+// since. Published with the widget at https://verify.msg91.com/skill/check-version.js.
+// No dependencies. Needs Node 18+ (for fetch). It is published as .js because the widget's hosting
+// does not serve .mjs files; save it as .mjs so Node runs it as an ES module.
 //
 // Get it and run it from the project folder:
-//   curl -fsSL https://verify.msg91.com/skill/check-version.mjs -o check-version.mjs
+//   curl -fsSL https://verify.msg91.com/skill/check-version.js -o check-version.mjs
 //   node check-version.mjs                     reads .msg91/otp-widget.json in the current folder
 //   node check-version.mjs --project <dir>     ...in another project folder
 //   node check-version.mjs --from 2.0.0        no marker file: compare from this version

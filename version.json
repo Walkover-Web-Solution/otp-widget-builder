@@ -6,7 +6,7 @@
   "summary": "Rebuilt as a backend-only skill on the production widget's real API contract; settings are read from getWidgetProcess at runtime.",
   "skill_url": "https://github.com/Walkover-Web-Solution/otp-widget-builder",
   "instructions_url": "https://raw.githubusercontent.com/Walkover-Web-Solution/otp-widget-builder/main/SKILL.md",
-  "release_notes_url": "https://verify.msg91.com/skill/CHANGELOG.md",
+  "release_notes_url": "https://verify.msg91.com/skill/CHANGELOG.txt",
   "releases": [
     {
       "version": "2.0.0",
@@ -25,7 +25,7 @@
       "update_steps": [
         "Widgets generated with 1.x keep working until a dashboard setting changes (captcha provider, Truecaller, OTP length, channels). To make them follow the dashboard, ask your AI assistant, with this skill installed: \"bring this project's OTP integration in line with otp-widget-builder 2.0.0\".",
         "The assistant replaces the project's hand-written API code with templates/msg91-otp-core.js and removes settings that were written into the code. It does not change your UI; it tells you which values your UI must now read from the integration's state.",
-        "It then writes .msg91/otp-widget.json so later releases can be found with the check script published at https://verify.msg91.com/skill/check-version.mjs."
+        "It then writes .msg91/otp-widget.json so later releases can be found with the check script published at https://verify.msg91.com/skill/check-version.js."
       ]
     }
   ]

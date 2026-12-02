@@ -45,9 +45,9 @@ const editJson = (file, change) => {
 
 test('the URLs are the ones the widget deployment publishes', () => {
     assert.equal(VERSION_URL, 'https://verify.msg91.com/skill/version.json');
-    assert.equal(RELEASE_NOTES_URL, 'https://verify.msg91.com/skill/CHANGELOG.md');
+    assert.equal(RELEASE_NOTES_URL, 'https://verify.msg91.com/skill/CHANGELOG.txt');
     assert.equal(CONTRACT_URL, 'https://verify.msg91.com/skill/contract.json');
-    assert.equal(CHECK_SCRIPT_URL, 'https://verify.msg91.com/skill/check-version.mjs');
+    assert.equal(CHECK_SCRIPT_URL, 'https://verify.msg91.com/skill/check-version.js');
     [VERSION_URL, RELEASE_NOTES_URL, CONTRACT_URL, CHECK_SCRIPT_URL].forEach((url) => assert.ok(read('SKILL.md').includes(url), `SKILL.md names ${url}`));
     assert.doesNotMatch(read('SKILL.md') + read('scripts/check-version.mjs'), /raw\.githubusercontent\.com\/[^\s]*version\.json/, 'no version file read from GitHub');
 });
@@ -68,7 +68,7 @@ test('pull: copies what the source publishes, renders the references, and touche
             v.releases.unshift({ version: NEXT, released: '2099-01-10', summary: 'Verify may carry a device id.', changes: ['Optional deviceId.'], affects_existing: true, update_required: false, update_steps: ['Replace the integration file.'] });
             Object.assign(v, { version: NEXT, released: '2099-01-10', summary: 'Verify may carry a device id.' });
         });
-        writeFileSync(path.join(published, 'CHANGELOG.md'), `${read('CHANGELOG.md')}\n## ${NEXT} (2099-01-10)\n\nVerify may carry a device id.\n`);
+        writeFileSync(path.join(published, 'CHANGELOG.txt'), `${read('CHANGELOG.md')}\n## ${NEXT} (2099-01-10)\n\nVerify may carry a device id.\n`);
     });
     try {
         assert.deepEqual(outOfDate(SKILL_ROOT, sourceCopy()), [], 'identical source: nothing to do');

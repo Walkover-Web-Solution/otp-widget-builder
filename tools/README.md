@@ -7,9 +7,9 @@ Everything in `tools/` and `.github/` is for maintainers. Users of the skill nee
 | Owned by the widget source (`OTP-widget-web`, `core-js/public/skill/`) | Owned by this repository |
 | --- | --- |
 | `version.json`: the canonical version metadata | `SKILL.md`, `references/*.md`: instructions and logic |
-| `CHANGELOG.md`: release notes | `templates/msg91-otp-core.js`: the integration module |
+| `CHANGELOG.txt`: release notes | `templates/msg91-otp-core.js`: the integration module |
 | `contract.json`: the API contract generated from the code | `scripts/write-marker.mjs`, `scripts/check-version.sh` |
-| `check-version.mjs`: the version check script | `tools/`, workflows |
+| `check-version.js`: the version check script | `tools/`, workflows |
 
 The left column is published by the widget's deployment (production: `https://verify.msg91.com/skill/`). This repository holds copies: `version.json`, `CHANGELOG.md`, `references/generated/contract.json`, `scripts/check-version.mjs`, plus `references/generated/*.md`, which are rendered from the contract. **Never edit those files here.** Releases are cut in the widget source (`docs/widget-version.md` there).
 
